@@ -1,0 +1,11 @@
+# On top of the Kaggle GPU image (torch 2.11 cu128, Python 3.13). CUDA extensions are built by scripts/build_bundle.sh.
+xformers==0.0.35
+spconv-cu126
+imageio-ffmpeg
+xatlas
+pyvista
+pymeshfix
+trimesh
+plyfile
+easydict
+igraph

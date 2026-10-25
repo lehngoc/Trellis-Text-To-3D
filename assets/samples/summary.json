@@ -1,0 +1,97 @@
+{
+  "model": "/kaggle/input/notebooks/hongngoc2911/trellis-tt3d-setup/models/TRELLIS-text-xlarge",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "load_s": 136.9,
+  "seed": 1,
+  "steps": 25,
+  "results": [
+    {
+      "prompt": "A chair looking like a avocado.",
+      "dir": "00_a_chair_looking_like_a_avocado",
+      "generate_s": 9.0,
+      "export_s": 7.1,
+      "render_s": 1.4,
+      "peak_vram_gb": 10.97,
+      "mesh_faces": 306180,
+      "num_gaussians": 277088,
+      "ok": true
+    },
+    {
+      "prompt": "A wooden horse-drawn carriage with large spoked wheels.",
+      "dir": "01_a_wooden_horse_drawn_carriage_with_large",
+      "generate_s": 3.1,
+      "export_s": 7.7,
+      "render_s": 1.2,
+      "peak_vram_gb": 11.13,
+      "mesh_faces": 405140,
+      "num_gaussians": 334688,
+      "ok": true
+    },
+    {
+      "prompt": "A futuristic spaceship with sleek silver wings.",
+      "dir": "02_a_futuristic_spaceship_with_sleek_silver",
+      "generate_s": 3.9,
+      "export_s": 9.7,
+      "render_s": 1.3,
+      "peak_vram_gb": 11.73,
+      "mesh_faces": 625736,
+      "num_gaussians": 619008,
+      "ok": true
+    },
+    {
+      "prompt": "A red sports car with black tires.",
+      "dir": "03_a_red_sports_car_with_black_tires",
+      "generate_s": 3.3,
+      "export_s": 7.4,
+      "render_s": 1.2,
+      "peak_vram_gb": 11.32,
+      "mesh_faces": 396480,
+      "num_gaussians": 405344,
+      "ok": true
+    },
+    {
+      "prompt": "A cute cartoon cat sitting on a cushion.",
+      "dir": "04_a_cute_cartoon_cat_sitting_on_a_cushion",
+      "generate_s": 4.2,
+      "export_s": 12.3,
+      "render_s": 1.3,
+      "peak_vram_gb": 11.8,
+      "mesh_faces": 1012640,
+      "num_gaussians": 651296,
+      "ok": true
+    },
+    {
+      "prompt": "A medieval stone castle tower with a wooden door.",
+      "dir": "05_a_medieval_stone_castle_tower_with_a_woo",
+      "generate_s": 4.0,
+      "export_s": 11.0,
+      "render_s": 1.3,
+      "peak_vram_gb": 11.93,
+      "mesh_faces": 818852,
+      "num_gaussians": 687392,
+      "ok": true
+    },
+    {
+      "prompt": "A small potted cactus in a terracotta pot.",
+      "dir": "06_a_small_potted_cactus_in_a_terracotta_po",
+      "generate_s": 4.9,
+      "export_s": 11.6,
+      "render_s": 1.3,
+      "peak_vram_gb": 12.14,
+      "mesh_faces": 879932,
+      "num_gaussians": 792512,
+      "ok": true
+    },
+    {
+      "prompt": "A vintage brass telescope on a wooden tripod.",
+      "dir": "07_a_vintage_brass_telescope_on_a_wooden_tr",
+      "generate_s": 3.0,
+      "export_s": 5.8,
+      "render_s": 1.0,
+      "peak_vram_gb": 10.88,
+      "mesh_faces": 231364,
+      "num_gaussians": 180800,
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+
+# run outputs and local bundles
+outputs/
+results/
+bundle/
+kaggle_runs/
+modal_runs/
+.gx/
+
+# large generated assets (samples live in assets/ as previews only)
+*.glb
+*.ply
+*.mp4
+*.whl
+*.safetensors
