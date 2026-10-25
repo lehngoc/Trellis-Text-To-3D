@@ -12,5 +12,7 @@ fi
 echo "bundle: $BUNDLE"
 pip install -q --no-index --no-deps --find-links "$BUNDLE/wheels" utils3d nvdiffrast diff_gaussian_rasterization
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+export TRELLIS_MODELS_DIR=$BUNDLE/models
 export TRELLIS_MODEL=$BUNDLE/models/TRELLIS-text-xlarge
+export TRELLIS_SHARED_MODELS=$BUNDLE/models/shared
 export TRELLIS_TEXT_COND_MODEL=$BUNDLE/models/clip-vit-large-patch14

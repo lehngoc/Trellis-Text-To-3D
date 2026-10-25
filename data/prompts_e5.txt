@@ -1,0 +1,41 @@
+# E5: qualitative prompt groups (group | prompt). Run with 4 seeds each.
+simple | A wooden chair.
+simple | A coffee mug.
+simple | A rubber duck.
+simple | A table lamp.
+simple | A pair of sneakers.
+attributes | A red ceramic teapot with a gold handle.
+attributes | A blue velvet armchair with brass legs.
+attributes | A green glass bottle with a cork stopper.
+attributes | A rusty iron lantern with yellow glass panels.
+attributes | A pink plush teddy bear wearing a striped scarf.
+animals | A sitting golden retriever dog.
+animals | A green frog sitting on a lily pad.
+animals | A white horse standing.
+animals | An owl perched on a branch.
+animals | A small orange fox curled up asleep.
+vehicles_buildings | A yellow school bus.
+vehicles_buildings | A wooden sailing ship with white sails.
+vehicles_buildings | A small cottage with a red roof and a chimney.
+vehicles_buildings | A vintage steam locomotive.
+vehicles_buildings | A lighthouse with red and white stripes.
+multi_object | A cat sitting next to a dog.
+multi_object | A bowl of fruit with apples, bananas and grapes.
+multi_object | A chess board with chess pieces on it.
+multi_object | A desk with a laptop, a lamp and a coffee cup.
+multi_object | Three books stacked on top of each other.
+spatial_count | A red cube on top of a blue sphere.
+spatial_count | A blue sphere on top of a red cube.
+spatial_count | Two apples and one banana.
+spatial_count | A table with four chairs around it.
+spatial_count | A tree on the left of a house.
+creative | A chair looking like an avocado.
+creative | A teapot shaped like a pumpkin.
+creative | A robot made of wooden blocks.
+creative | A castle made of candy.
+creative | A cactus wearing a cowboy hat.
+text_detail | A wooden sign with the word HELLO carved on it.
+text_detail | A clock showing three o'clock.
+text_detail | A coin with a portrait of a king.
+text_detail | A detailed mechanical watch with visible gears.
+text_detail | A keyboard with all keys visible.

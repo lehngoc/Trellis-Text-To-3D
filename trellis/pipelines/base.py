@@ -36,12 +36,18 @@ class Pipeline:
         with open(config_file, 'r') as f:
             args = json.load(f)['args']
 
+        # TRELLIS_SHARED_MODELS: local folder holding checkpoints that pipeline.json names by another
+        # repo (e.g. JeffreyXiang/TRELLIS-image-large/ckpts/...), shared by several pipelines offline
+        shared = os.environ.get("TRELLIS_SHARED_MODELS")
         _models = {}
         for k, v in args['models'].items():
-            try:
-                _models[k] = models.from_pretrained(f"{path}/{v}")
-            except:
-                _models[k] = models.from_pretrained(v)
+            for candidate in [f"{path}/{v}"] + ([f"{shared}/{v}"] if shared else []) + [v]:
+                try:
+                    _models[k] = models.from_pretrained(candidate)
+                    break
+                except Exception:
+                    if candidate == v:
+                        raise
 
         new_pipeline = Pipeline(_models)
         new_pipeline._pretrained_args = args

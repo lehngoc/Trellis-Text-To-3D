@@ -35,6 +35,11 @@ trellis/                  # mã nguồn TRELLIS của Microsoft (MIT, xem trelli
 stubs/                    # module thay thế cho kaolin và rembg (xem phần "Chỉnh sửa")
 scripts/build_bundle.sh   # biên dịch CUDA extension + tải trọng số mô hình (cần internet)
 scripts/install_offline.sh# cài bundle trên máy không có internet
+run_experiment.py        # sinh 3D theo lô + tính CLIP score (thí nghiệm E1-E5)
+data/                    # toys4k_eval.csv (3.180 caption Toys4K), prompts_e5.txt
+scripts/build_bundle_e4.sh   # như build_bundle.sh, thêm TRELLIS-image + SDXL (thí nghiệm E4)
+scripts/install_offline_e4.sh# cài bundle E4 trên máy không có internet
+requirements-e4.txt      # gói pip bổ sung cho E4
 requirements.txt          # gói pip cần thêm vào môi trường Kaggle GPU
 requirements.kaggle.txt   # phiên bản chính xác đã dùng khi chạy
 assets/samples/           # ảnh kết quả mẫu
@@ -61,6 +66,7 @@ pip install -r requirements.txt
 BUNDLE_DIR=./bundle bash scripts/build_bundle.sh      # build extension vào bundle/wheels, tải mô hình vào bundle/models
 pip install --no-index --no-deps --find-links bundle/wheels utils3d nvdiffrast diff_gaussian_rasterization
 TRELLIS_MODEL=bundle/models/TRELLIS-text-xlarge \
+TRELLIS_SHARED_MODELS=bundle/models/shared \
 TRELLIS_TEXT_COND_MODEL=bundle/models/clip-vit-large-patch14 \
 python run_trellis.py --prompts prompts.txt --out outputs
 ```
@@ -89,6 +95,33 @@ Mã trong `trellis/` lấy từ [microsoft/TRELLIS](https://github.com/microsoft
 - `stubs/kaolin`: TRELLIS chỉ dùng `kaolin.utils.testing.check_tensor` (kiểm tra kích thước tensor), mà kaolin không có bản cho PyTorch 2.11 / Python 3.13, nên thay bằng hàm tương đương.
 - `stubs/rembg`: chỉ pipeline image-to-3D dùng (tách nền ảnh); text-to-3D không gọi tới.
 - `run_trellis.py` đặt `CUMM_DISABLE_JIT=1`, `SPCONV_DISABLE_JIT=1` để spconv dùng bản biên dịch sẵn thay vì tự biên dịch lại khi import.
+
+## Thí nghiệm đánh giá
+
+`run_experiment.py` sinh 3D theo lô và tính **CLIP score** theo giao thức của paper (Phụ lục C.1(c): 8 góc nhìn, yaw cách 45°, pitch 30°, bán kính 2, FoV 40°; cosine giữa đặc trưng CLIP của ảnh và câu mô tả, ×100).
+
+| Thí nghiệm | Lệnh (sau `source scripts/install_offline.sh`) |
+|---|---|
+| E1: xlarge trên 3.180 caption Toys4K | `python run_experiment.py --toys4k data/toys4k_eval.csv --model xlarge --tag e1_xlarge` |
+| E2: so sánh kích thước mô hình | `... --model base --tag e2_base`, `... --model large --tag e2_large` |
+| E3: số bước / CFG (100 caption) | `... --subset 500 --n 100 --steps 10 --tag e3_s10`, `... --cfg 3 --tag e3_c3`, ... |
+| E4: Text → Image (SDXL) → 3D | `source scripts/install_offline_e4.sh && python run_experiment.py --via-image --toys4k data/toys4k_eval.csv --subset 500 --tag e4_via_image` |
+| E5: định tính theo nhóm prompt | `python run_experiment.py --prompts data/prompts_e5.txt --seeds 1,2,3,4 --save-assets 1000 --tag e5` |
+
+`data/toys4k_eval.csv`: 3.180 vật thể Toys4K có caption (từ `JeffreyXiang/TRELLIS-500K`), mỗi vật thể một caption chọn cố định (seed 0). Kết quả: `<out>/<tag>/results.jsonl`, `summary.json`, `thumbs/`.
+
+### Kết quả (RTX PRO 6000, mỗi caption một seed)
+
+| Thí nghiệm | Kết quả | Paper |
+|---|---|---|
+| E1: TRELLIS-text-xlarge, 3.180 caption Toys4K | CLIP **26,18 ± 0,12**; 3,6 s/mẫu; 9,7 GB VRAM | 26,70 |
+| E2: base / large / xlarge, 3.180 caption | 26,20 / **26,41** / 26,18; 1,2 / 2,4 / 3,6 s; 5,4 / 7,5 / 9,7 GB | 26,47 / 26,60 / 26,70 |
+| E3: 10 / 25 / 50 bước (100 caption) | 25,68 / 25,78 / 25,91 (khác biệt không có ý nghĩa); 1,5 / 3,6 / 7,3 s | — |
+| E3: CFG 3 / 5 / 7,5 / 10 (100 caption) | 25,22 / 25,67 / 25,78 / 26,25 | — |
+| E4: Text → SDXL → TRELLIS-image (500 caption) | 26,99 so với 26,27 (text → 3D trực tiếp, cùng caption): **+0,71 ± 0,27**; 22 GB VRAM | — |
+| E5: 40 prompt × 4 seed theo nhóm | tốt nhất: thuộc tính màu/vật liệu (29,1); kém nhất: chữ/chi tiết nhỏ (22,7), nhiều vật thể (23,3) | — |
+
+± là khoảng tin cậy 95%. Paper không ghi rõ biến thể CLIP và cách chọn caption, nên con số tái hiện chỉ so được về bậc. Quan sát định tính: mô hình bỏ qua quan hệ không gian ("a red cube on top of a blue sphere" cho ra quả cầu nằm trên khối lập phương ở cả 4 seed) mà CLIP score vẫn chấm cao; nhiều vật thể dễ bị trộn thành một; đếm số lượng và chữ không chính xác.
 
 ## Trích dẫn
 

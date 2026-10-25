@@ -1,7 +1,7 @@
 #!/bin/bash
 # Online prep (internet ON, GPU not needed): compiles TRELLIS's CUDA extensions into $BUNDLE_DIR/wheels
-# and downloads the model weights into $BUNDLE_DIR/models. On Kaggle this runs in the setup kernel;
-# the offline run installs the bundle with scripts/install_offline.sh.
+# and downloads TRELLIS-text base/large/xlarge + shared decoders + CLIP into $BUNDLE_DIR/models.
+# On Kaggle this runs in the setup kernel; the offline run installs the bundle with scripts/install_offline.sh.
 set -uo pipefail
 W=${BUNDLE_DIR:-/kaggle/working}
 WH=$W/wheels
@@ -43,13 +43,13 @@ pip install -q --no-index --no-deps --find-links "$WH" utils3d nvdiffrast diff_g
 
 step "model weights"
 # Plain files (local_dir), not the HF cache: Kaggle drops the cache's symlinks when it saves kernel output.
-# The shared decoders go inside the text model dir at the path its pipeline.json names, which TRELLIS tries first.
+# The decoders all text models share go to shared/ at the path their pipeline.json names (TRELLIS_SHARED_MODELS).
 M=$W/models
 python - <<EOF
 from huggingface_hub import snapshot_download as s
-m = "$M/TRELLIS-text-xlarge"
-s("microsoft/TRELLIS-text-xlarge", local_dir=m)
-s("JeffreyXiang/TRELLIS-image-large", local_dir=f"{m}/JeffreyXiang/TRELLIS-image-large",
+for size in ["base", "large", "xlarge"]:
+    s(f"microsoft/TRELLIS-text-{size}", local_dir=f"$M/TRELLIS-text-{size}")
+s("JeffreyXiang/TRELLIS-image-large", local_dir="$M/shared/JeffreyXiang/TRELLIS-image-large",
   allow_patterns=["ckpts/ss_dec_*", "ckpts/slat_dec_*"])
 s("openai/clip-vit-large-patch14", local_dir="$M/clip-vit-large-patch14",
   allow_patterns=["*.json", "*.txt", "model.safetensors"])
