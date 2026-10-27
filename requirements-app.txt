@@ -1,0 +1,6 @@
+# Extra deps for app.py only (kept separate so the offline Kaggle bundle/lock is untouched).
+# The Kaggle GPU image already ships gradio (6.26.0 was used); install this only on a machine that lacks it.
+# trimesh + scipy are needed by the "Phong thu" (room) tab and tests/test_app_local.py.
+gradio>=4.44
+trimesh
+scipy

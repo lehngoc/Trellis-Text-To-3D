@@ -9,6 +9,8 @@ Examples:
   python run_experiment.py --toys4k data/toys4k_eval.csv --model xlarge --tag e1_xlarge
   python run_experiment.py --toys4k data/toys4k_eval.csv --n 100 --steps 10 --tag e3_steps10
   python run_experiment.py --prompts data/prompts_e5.txt --seeds 1,2,3,4 --save-assets 1000 --tag e5
+  python run_experiment.py --toys4k data/toys4k_eval.csv --via-image --subset 500 --tag e4_via_image   # text -> SDXL -> image-to-3D
+  python run_experiment.py --toys4k data/toys4k_eval.csv --subset 1250 --save-views --views-cams gt_cams.json --tag fd_xlarge  # for fd_eval.py
 Results: <out>/<tag>/results.jsonl (one line per asset), summary.json, thumbs/*.jpg (8-view grids).
 """
 import os
@@ -128,6 +130,10 @@ def main():
     p.add_argument("--steps", type=int, default=0, help="sampler steps, both stages (0 = model default 25)")
     p.add_argument("--cfg", type=float, default=0, help="cfg strength, both stages (0 = model default 7.5)")
     p.add_argument("--save-assets", type=int, default=0, help="also export GLB + full-size views for the first N items")
+    p.add_argument("--save-views", action="store_true", help="also save the 4 paper FD/KD views (yaw 0/90/180/270)")
+    p.add_argument("--views-cams", help="JSON {id: [{view,yaw,pitch,r,fov}]} (prepare_gt.py): with --save-views, render "
+                   "these GT-matched cameras for listed ids -> views/<id>_s<seed>_v<view>.png (others: 4 fixed views)")
+    p.add_argument("--ids-file", help="restrict items to the ids listed in this file (one per line), e.g. for smoke runs")
     p.add_argument("--max-minutes", type=float, default=0, help="stop cleanly after this long (resume later)")
     p.add_argument("--via-image", action="store_true",
                    help="text -> SDXL image -> TRELLIS-image (the route the TRELLIS authors recommend); "
@@ -142,6 +148,8 @@ def main():
 
     out = os.path.join(a.out, a.tag)
     os.makedirs(os.path.join(out, "thumbs"), exist_ok=True)
+    if a.save_views:
+        os.makedirs(os.path.join(out, "views"), exist_ok=True)
     res_path = os.path.join(out, "results.jsonl")
     prev = os.path.join(os.environ.get("RESUME_DIR", ""), a.tag, "results.jsonl")
     if os.environ.get("RESUME_DIR") and os.path.exists(prev) and not os.path.exists(res_path):
@@ -151,6 +159,10 @@ def main():
         done = {f"{r['id']}|{r['seed']}" for r in map(json.loads, open(res_path, encoding="utf-8")) if r.get("ok")}
 
     items = load_items(a)
+    if a.ids_file:
+        keep = {l.strip() for l in open(a.ids_file, encoding="utf-8") if l.strip()}
+        items = [it for it in items if it[0] in keep]
+    cams = json.load(open(a.views_cams, encoding="utf-8")) if a.views_cams else {}
     seeds = [int(s) for s in a.seeds.split(",")]
     todo = [(it, s) for it in items for s in seeds if f"{it[0]}|{s}" not in done]
     if a.via_image:
@@ -192,6 +204,9 @@ def main():
     sampler = {**({"steps": a.steps} if a.steps else {}), **({"cfg_strength": a.cfg} if a.cfg else {})}
     yaws = [k * math.pi / 4 for k in range(8)]
     extr, intr = render_utils.yaw_pitch_r_fov_to_extrinsics_intrinsics(yaws, [math.pi / 6] * 8, 2, 40)
+    vyaws = [0, 90, 180, 270]
+    vextr, vintr = render_utils.yaw_pitch_r_fov_to_extrinsics_intrinsics([math.radians(y) for y in vyaws],
+                                                                         [math.pi / 6] * 4, 2, 40)
     asset_ids = {it[0] for it in items[:a.save_assets]}
 
     t_loop = time.time()
@@ -224,6 +239,20 @@ def main():
                 rec["peak_vram_gb"] = round(torch.cuda.max_memory_allocated() / 2**30, 2)
                 rec["num_gaussians"] = int(outp["gaussian"][0].get_xyz.shape[0])
                 Image.fromarray(grid(views, 192)).save(os.path.join(out, "thumbs", f"{name}.jpg"), quality=85)
+                if a.save_views:
+                    if iid in cams:  # GT-matched cameras (same yaw/pitch/r/fov as the real Toys4K views) instead of the 4 fixed ones
+                        c = cams[iid]
+                        ce, ci = render_utils.yaw_pitch_r_fov_to_extrinsics_intrinsics(
+                            [v["yaw"] for v in c], [v["pitch"] for v in c], [v["r"] for v in c], [v["fov"] for v in c])
+                        vv = render_utils.render_frames(outp["gaussian"][0], ce, ci,
+                                                        {"resolution": 512, "bg_color": (0, 0, 0)}, verbose=False)["color"]
+                        for v, im in zip(c, vv):
+                            imageio.imwrite(os.path.join(out, "views", f"{name}_v{v['view']}.png"), im)
+                    else:
+                        vv = render_utils.render_frames(outp["gaussian"][0], vextr, vintr,
+                                                        {"resolution": 512, "bg_color": (0, 0, 0)}, verbose=False)["color"]
+                        for y, im in zip(vyaws, vv):
+                            imageio.imwrite(os.path.join(out, "views", f"{name}_y{y}.png"), im)
                 if save:
                     d = os.path.join(out, "assets", name)
                     os.makedirs(d, exist_ok=True)

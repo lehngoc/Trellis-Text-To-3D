@@ -2,7 +2,9 @@
 
 Đồ án môn Đồ họa máy tính — **Đồ án 4.2: Xây dựng ứng dụng tạo đối tượng 3D từ câu mô tả**.
 
-Repo cài đặt lại mô hình **TRELLIS** (Xiang et al., *Structured 3D Latents for Scalable and Versatile 3D Generation*, CVPR 2025) để sinh đối tượng 3D từ một câu mô tả tiếng Anh. Mỗi câu mô tả cho ra:
+Repo cài đặt lại mô hình **TRELLIS** (Xiang et al., *Structured 3D Latents for Scalable and Versatile 3D Generation*, CVPR 2025) để sinh đối tượng 3D từ một câu mô tả tiếng Anh, và xây trên đó một **ứng dụng phác thảo ý tưởng thiết kế nội thất** (`app.py`): chọn loại đồ vật, phong cách, vật liệu, màu sắc, sinh nhiều biến thể 3D rồi xếp các món vào một căn phòng có tỉ lệ thật. Tài liệu chi tiết nằm trong [`docs/`](docs/): [lý thuyết và mã nguồn](docs/LY_THUYET_VA_MA_NGUON.md), [mô tả module](docs/MO_TA_MODULE.md), [hướng dẫn sử dụng](docs/HUONG_DAN_SU_DUNG.md).
+
+Mỗi câu mô tả cho ra:
 
 - `model.glb`: lưới tam giác (mesh) có texture, mở được bằng Blender, Windows 3D Viewer, three.js…
 - `gaussian.ply`: biểu diễn 3D Gaussian.
@@ -26,23 +28,45 @@ Mô hình `microsoft/TRELLIS-text-xlarge`, seed 1, 25 bước lấy mẫu cho m�
 
 Thời gian trên RTX PRO 6000 (chi tiết trong [`assets/samples/summary.json`](assets/samples/summary.json)): nạp mô hình khoảng 2 phút, sinh 3D 3–9 giây mỗi câu, xuất GLB 6–12 giây, bộ nhớ GPU đỉnh khoảng 11–12 GB.
 
+## Ứng dụng phác thảo nội thất
+
+```bash
+pip install -r requirements-app.txt      # gradio, trimesh, scipy (nếu máy chưa có)
+source scripts/install_offline.sh        # hoặc đặt TRELLIS_MODEL / TRELLIS_TEXT_COND_MODEL như ở mục "Cách chạy"
+python app.py --port 7860                # thêm --share để có liên kết công khai tạm thời
+python tests/test_app_local.py           # test phần không cần GPU (prompt, bố cục phòng)
+```
+
+- Tab **Tạo đồ nội thất**: 20 loại đồ vật, 8 phong cách, 10 vật liệu, 15 màu và ô chi tiết thêm được ghép thành prompt tiếng Anh (`A Scandinavian green armchair made of oak wood, velvet cushion.`); sinh 1-4 biến thể, xem GLB và video xoay, tải `.glb`.
+- Tab **Phòng thử**: mỗi món được chuẩn hóa về kích thước thật (mét), tự xếp theo quy tắc cố định (ghế/tủ sát tường, bàn cà phê cách sofa 0,45 m, đèn cạnh sofa, thảm dưới nhóm sofa, đồ trang trí ở góc), có thể sửa kích thước/xoay/vị trí trong bảng; xuất `room.glb`.
+
+| Giao diện | Biến thể và trình xem GLB | Phòng thử |
+|---|---|---|
+| ![](assets/app/01_ui.jpg) | ![](assets/app/03_selected.jpg) | ![](assets/app/04_room.jpg) |
+
+Ảnh bên phải là bố cục trước khi đổi quy tắc xếp (bàn cà phê đứng cạnh sofa); bố cục hiện tại (ghế sát tường, đèn cạnh sofa) trong trình xem GLB:
+
+![](assets/app/05_room_layout_rule.jpg)
+
+Mẫu GLB sinh ra bởi app nằm ở [`data/samples/`](data/samples/) (`sofa_v1.glb`, `lamp_v1.glb`, `room.glb`).
+
 ## Cấu trúc thư mục
 
 ```
-run_trellis.py            # chương trình chính: đọc prompts.txt, sinh 3D, xuất GLB/PLY/video/preview
-prompts.txt               # danh sách câu mô tả, mỗi dòng một câu
+run_trellis.py            # sinh 3D từ prompts.txt: GLB/PLY/video/preview
+run_experiment.py         # sinh 3D theo lô + CLIP score; E1-E7 (--via-image, --save-views, --views-cams, --ids-file)
+app.py                    # ứng dụng Gradio phác thảo nội thất
+illustrate_stages.py      # ảnh minh họa từng công đoạn pipeline + đếm tham số
+prepare_gt.py, fd_eval.py # ảnh thật Toys4K + tính FD/KD-DINOv2 (E7)
+prompts.txt               # 8 câu mô tả mẫu
 trellis/                  # mã nguồn TRELLIS của Microsoft (MIT, xem trellis/LICENSE), có vài chỉnh sửa nhỏ
 stubs/                    # module thay thế cho kaolin và rembg (xem phần "Chỉnh sửa")
-scripts/build_bundle.sh   # biên dịch CUDA extension + tải trọng số mô hình (cần internet)
-scripts/install_offline.sh# cài bundle trên máy không có internet
-run_experiment.py        # sinh 3D theo lô + tính CLIP score (thí nghiệm E1-E5)
-data/                    # toys4k_eval.csv (3.180 caption Toys4K), prompts_e5.txt
-scripts/build_bundle_e4.sh   # như build_bundle.sh, thêm TRELLIS-image + SDXL (thí nghiệm E4)
-scripts/install_offline_e4.sh# cài bundle E4 trên máy không có internet
-requirements-e4.txt      # gói pip bổ sung cho E4
-requirements.txt          # gói pip cần thêm vào môi trường Kaggle GPU
-requirements.kaggle.txt   # phiên bản chính xác đã dùng khi chạy
-assets/samples/           # ảnh kết quả mẫu
+scripts/                  # build_bundle.sh, install_offline.sh (+ _e4, _fd), build_fd_data.sh, run_fd.sh
+data/                     # toys4k_eval.csv (3.180 caption), toys4k_sha.csv, prompts_e5.txt, prompts_e6.txt, samples/
+tests/test_app_local.py   # test CPU cho app.py
+docs/                     # tài liệu (lý thuyết, mô tả module, hướng dẫn)
+assets/                   # samples/ (kết quả mẫu), stages/ (minh họa công đoạn), app/ (giao diện), fd/ (so sánh với ảnh thật)
+requirements*.txt         # gói pip (requirements.kaggle.txt: phiên bản đã dùng; -app, -e4: bổ sung)
 ```
 
 ## Môi trường đã kiểm chứng
@@ -107,6 +131,8 @@ Mã trong `trellis/` lấy từ [microsoft/TRELLIS](https://github.com/microsoft
 | E3: số bước / CFG (100 caption) | `... --subset 500 --n 100 --steps 10 --tag e3_s10`, `... --cfg 3 --tag e3_c3`, ... |
 | E4: Text → Image (SDXL) → 3D | `source scripts/install_offline_e4.sh && python run_experiment.py --via-image --toys4k data/toys4k_eval.csv --subset 500 --tag e4_via_image` |
 | E5: định tính theo nhóm prompt | `python run_experiment.py --prompts data/prompts_e5.txt --seeds 1,2,3,4 --save-assets 1000 --tag e5` |
+| E6: prompt nội thất theo nhóm | `python run_experiment.py --prompts data/prompts_e6.txt --seeds 1,2,3,4 --save-assets 1000 --tag e6` |
+| E7: FD/KD-DINOv2 so với ảnh thật (1.250 vật thể × 3 mô hình) | `bash scripts/build_fd_data.sh` (internet), rồi `source scripts/install_offline_fd.sh && bash scripts/run_fd.sh` |
 
 `data/toys4k_eval.csv`: 3.180 vật thể Toys4K có caption (từ `JeffreyXiang/TRELLIS-500K`), mỗi vật thể một caption chọn cố định (seed 0). Kết quả: `<out>/<tag>/results.jsonl`, `summary.json`, `thumbs/`.
 
@@ -120,8 +146,26 @@ Mã trong `trellis/` lấy từ [microsoft/TRELLIS](https://github.com/microsoft
 | E3: CFG 3 / 5 / 7,5 / 10 (100 caption) | 25,22 / 25,67 / 25,78 / 26,25 | — |
 | E4: Text → SDXL → TRELLIS-image (500 caption) | 26,99 so với 26,27 (text → 3D trực tiếp, cùng caption): **+0,71 ± 0,27**; 22 GB VRAM | — |
 | E5: 40 prompt × 4 seed theo nhóm | tốt nhất: thuộc tính màu/vật liệu (29,1); kém nhất: chữ/chi tiết nhỏ (22,7), nhiều vật thể (23,3) | — |
+| E6: prompt nội thất/trang trí, theo nhóm | chưa có (kết quả sẽ bổ sung) | — |
+| E7: FD-DINOv2 ↓ (1.250 vật thể, 4 góc khớp ảnh thật) base / large / xlarge | **339,0 / 279,1 / 272,5** (±8); KD×100: 13,4 / 6,7 / 5,8; CLIP 4 góc: 26,31 / 26,59 / 26,32 (ảnh thật: 26,37) | 265,3 / 238,6 / 237,5 |
+
+Số tham số (đếm trực tiếp): flow transformer 342,1M / 1.130,8M / 2.048,9M; tổng toàn pipeline (base / large / xlarge) 800,5M / 1.589,2M / 2.507,3M. FD giảm đơn điệu theo kích thước như paper, bước nhảy chính ở base → large; CLIP đã bão hòa nên không phân biệt được ba mô hình (xem ảnh ở cuối mục này).
 
 ± là khoảng tin cậy 95%. Paper không ghi rõ biến thể CLIP và cách chọn caption, nên con số tái hiện chỉ so được về bậc. Quan sát định tính: mô hình bỏ qua quan hệ không gian ("a red cube on top of a blue sphere" cho ra quả cầu nằm trên khối lập phương ở cả 4 seed) mà CLIP score vẫn chấm cao; nhiều vật thể dễ bị trộn thành một; đếm số lượng và chữ không chính xác.
+
+### Hình minh họa
+
+Các công đoạn của pipeline (giai đoạn 1: cấu trúc thưa; giai đoạn 2: latent có cấu trúc; ba decoder), xlarge, seed 1, 25 bước, sinh bởi `illustrate_stages.py`:
+
+![](assets/stages/stages_avocado_chair.png)
+
+Thêm 3 ảnh trong [`assets/stages/`](assets/stages/). So sánh ảnh thật Toys4K (hàng 1) với base / large / xlarge ở cùng camera, một vật thể mỗi ảnh ([`assets/fd/`](assets/fd/); `airplane_014` thiếu một góc ảnh thật):
+
+![](assets/fd/fd_compare_airplane_003.jpg)
+
+### Dữ liệu mẫu
+
+[`data/samples/`](data/samples/): 3 vật thể Toys4K (`airplane_003`, `airplane_008`, `airplane_014`) với ảnh render thật và caption trong `toys4k_samples.csv`, cùng GLB sinh bởi app. Toàn bộ ảnh render Toys4K lấy từ dataset Hugging Face [`chenzhaiyu/toys4k`](https://huggingface.co/datasets/chenzhaiyu/toys4k) (`prepare_gt.py` tải tự động).
 
 ## Trích dẫn
 

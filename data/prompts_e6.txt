@@ -1,0 +1,41 @@
+# E6: interior-design / home-decor prompt groups (group | prompt). Run with 4 seeds each.
+seating | A cozy grey fabric sofa with wooden legs and two cushions.
+seating | A tufted green velvet armchair with gold metal legs.
+seating | A minimalist oak dining chair with a woven rattan seat.
+seating | A black leather lounge chair with a chrome frame.
+seating | A round white pouf ottoman with a knitted texture.
+tables | A round marble dining table with a brass pedestal base.
+tables | A rectangular walnut wood desk with two drawers.
+tables | A small glass side table with a thin black metal frame.
+tables | A rustic farmhouse dining table made of reclaimed wood.
+tables | A white oval console table with slim tapered legs.
+storage | A tall oak bookshelf with five open shelves.
+storage | A white wardrobe with sliding mirror doors.
+storage | A low walnut TV cabinet with tapered legs and sliding doors.
+storage | A small bedside table with one drawer and a brass handle.
+storage | A rattan sideboard with cane doors and dark wood legs.
+lighting | A minimalist white ceramic table lamp with a linen shade.
+lighting | A tall black metal floor lamp with an arched neck.
+lighting | A woven rattan pendant lamp hanging from a cord.
+lighting | A brass desk lamp with a green glass shade.
+lighting | A modern glass globe chandelier with gold arms.
+decor | A tall ceramic vase with dried pampas grass.
+decor | A potted fiddle leaf fig plant in a white pot.
+decor | A round wall mirror with a thin gold frame.
+decor | A round woven jute rug with a fringe border.
+decor | A small abstract bronze sculpture on a marble base.
+style_variation | A Scandinavian style armchair.
+style_variation | A Japandi style armchair.
+style_variation | An industrial style armchair.
+style_variation | A classic neoclassical style armchair.
+style_variation | A mid-century modern style armchair.
+material_variation | A coffee table made of oak wood.
+material_variation | A coffee table made of white marble.
+material_variation | A coffee table made of tempered glass and black metal.
+material_variation | A coffee table made of woven rattan.
+material_variation | A coffee table made of dark walnut wood.
+color_variation | A modern sofa in navy blue fabric.
+color_variation | A modern sofa in mustard yellow fabric.
+color_variation | A modern sofa in light beige fabric.
+color_variation | A modern sofa in forest green velvet.
+color_variation | A modern sofa in terracotta orange leather.
