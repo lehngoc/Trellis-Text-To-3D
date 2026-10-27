@@ -146,10 +146,12 @@ Mã trong `trellis/` lấy từ [microsoft/TRELLIS](https://github.com/microsoft
 | E3: CFG 3 / 5 / 7,5 / 10 (100 caption) | 25,22 / 25,67 / 25,78 / 26,25 | — |
 | E4: Text → SDXL → TRELLIS-image (500 caption) | 26,99 so với 26,27 (text → 3D trực tiếp, cùng caption): **+0,71 ± 0,27**; 22 GB VRAM | — |
 | E5: 40 prompt × 4 seed theo nhóm | tốt nhất: thuộc tính màu/vật liệu (29,1); kém nhất: chữ/chi tiết nhỏ (22,7), nhiều vật thể (23,3) | — |
-| E6: prompt nội thất/trang trí, theo nhóm | chưa có (kết quả sẽ bổ sung) | — |
+| E6: 40 prompt nội thất × 4 seed (xlarge) | CLIP **26,86** [25,93; 27,78]; theo nhóm: seating 29,3 · color 28,8 · tables 28,0 · lighting 27,6 · material 27,0 · style 25,3 · decor 25,3 · storage 23,5 | — |
 | E7: FD-DINOv2 ↓ (1.250 vật thể, 4 góc khớp ảnh thật) base / large / xlarge | **339,0 / 279,1 / 272,5** (±8); KD×100: 13,4 / 6,7 / 5,8; CLIP 4 góc: 26,31 / 26,59 / 26,32 (ảnh thật: 26,37) | 265,3 / 238,6 / 237,5 |
 
 Số tham số (đếm trực tiếp): flow transformer 342,1M / 1.130,8M / 2.048,9M; tổng toàn pipeline (base / large / xlarge) 800,5M / 1.589,2M / 2.507,3M. FD giảm đơn điệu theo kích thước như paper, bước nhảy chính ở base → large; CLIP đã bão hòa nên không phân biệt được ba mô hình (xem ảnh ở cuối mục này).
+
+Nhận xét E6 (chi tiết trong `docs/` và báo cáo): màu sắc đúng 20/20 mẫu và vật liệu có kết cấu (mây, marble, gỗ) nhận ra rõ; kính/gương bị đục và số lượng ("hai ngăn kéo") chỉ đúng một phần; CLIP chênh tới 7,5 điểm giữa các phong cách dù hình dạng armchair gần như giống nhau, nên **CLIP chỉ nên dùng để loại seed hỏng, không phản ánh thuộc tính thiết kế**. Prompt quyết định khoảng 72% phương sai; chọn tốt nhất trong 4 seed tăng thêm ≈ +1,5 điểm, nên app cho sinh nhiều biến thể. T4 16 GB hết bộ nhớ ở 43/160 mẫu (khoảng 1 triệu Gaussian); RTX PRO 6000 chạy các mẫu đó trong 6,7 s/mẫu.
 
 ± là khoảng tin cậy 95%. Paper không ghi rõ biến thể CLIP và cách chọn caption, nên con số tái hiện chỉ so được về bậc. Quan sát định tính: mô hình bỏ qua quan hệ không gian ("a red cube on top of a blue sphere" cho ra quả cầu nằm trên khối lập phương ở cả 4 seed) mà CLIP score vẫn chấm cao; nhiều vật thể dễ bị trộn thành một; đếm số lượng và chữ không chính xác.
 
