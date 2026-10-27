@@ -2,7 +2,7 @@
 
 ## Toys4K (ảnh thật)
 
-`toys4k_samples.csv`: 3 vật thể Toys4K (`airplane_003`, `airplane_008`, `airplane_014`) với caption (lấy từ `data/toys4k_eval.csv`) và đường dẫn ảnh render thật trong `toys4k_gt_views/` (`<id>_v<NNN>.png`, RGBA nền trong suốt, góc nhìn trùng với camera dùng khi đánh giá FD, xem `prepare_gt.py`). Ảnh `airplane_014_v014.png` bị thiếu (tải dở), nên vật thể này chỉ có 3 góc.
+`toys4k_samples.csv`: 3 vật thể Toys4K (`airplane_003`, `airplane_008`, `airplane_014`) với caption (lấy từ `data/toys4k_eval.csv`) và đường dẫn ảnh render thật trong `toys4k_gt_views/` (`<id>_v<NNN>.png`, RGBA nền trong suốt, góc nhìn trùng với camera dùng khi đánh giá FD, xem `prepare_gt.py`).
 
 | id | caption |
 |---|---|

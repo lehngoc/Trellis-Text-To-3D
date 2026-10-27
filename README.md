@@ -161,7 +161,7 @@ Các công đoạn của pipeline (giai đoạn 1: cấu trúc thưa; giai đo�
 
 ![](assets/stages/stages_avocado_chair.png)
 
-Thêm 3 ảnh trong [`assets/stages/`](assets/stages/). So sánh ảnh thật Toys4K (hàng 1) với base / large / xlarge ở cùng camera, một vật thể mỗi ảnh ([`assets/fd/`](assets/fd/); `airplane_014` thiếu một góc ảnh thật):
+Thêm 3 ảnh trong [`assets/stages/`](assets/stages/). So sánh ảnh thật Toys4K (hàng 1) với base / large / xlarge ở cùng camera, một vật thể mỗi ảnh ([`assets/fd/`](assets/fd/)):
 
 ![](assets/fd/fd_compare_airplane_003.jpg)
 
