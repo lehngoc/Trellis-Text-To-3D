@@ -162,7 +162,7 @@ Giao thức CLIP score theo Phụ lục C.1(c) của paper: 8 góc nhìn, yaw c�
 | **E3** | số bước và CFG (100 caption, tập con cố định) | `python run_experiment.py --toys4k data/toys4k_eval.csv --subset 500 --n 100 --steps 10 --tag e3_s10`; tương tự `--steps 50`; và `... --subset 500 --n 100 --cfg 3 --tag e3_c3` (cũng `--cfg 5`, `--cfg 10`); cấu hình gốc (25 bước, CFG 7,5) chính là E1/E2 hoặc `... --subset 500 --n 100 --tag e3_default` (tag `e3_default` do tài liệu này đặt) |
 | **E4** | Text → Image (SDXL) → 3D (TRELLIS-image) | `source scripts/install_offline_e4.sh && python run_experiment.py --via-image --toys4k data/toys4k_eval.csv --subset 500 --save-assets 20 --tag e4_via_image` |
 | **E5** | định tính theo nhóm prompt (40 prompt × 4 seed) | `python run_experiment.py --prompts data/prompts_e5.txt --seeds 1,2,3,4 --save-assets 1000 --tag e5` |
-| **E6** | prompt nội thất/trang trí theo nhóm | `python run_experiment.py --prompts data/prompts_e6.txt --seeds 1,2,3,4 --save-assets 1000 --tag e6` (chưa có kết quả) |
+| **E6** | prompt nội thất/trang trí theo nhóm | `python run_experiment.py --prompts data/prompts_e6.txt --seeds 1,2,3,4 --save-assets 1000 --tag e6` (160/160 mẫu, kết quả ở `Ket_qua_thi_nghiem_TRELLIS.md` mục 5d và README) |
 | **E7** | FD/KD-DINOv2 so với ảnh thật (1.250 vật thể × 3 mô hình) | xem mục 5.1 |
 
 **Ghi chú:**
