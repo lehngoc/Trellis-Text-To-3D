@@ -14,14 +14,14 @@ import app  # noqa: E402  (torch/gradio are imported lazily, so this works witho
 
 
 def test_prompt():
-    assert app.compose_prompt("Ghế bành", "Scandinavian", "Xanh lá", "Gỗ sồi (oak wood)", "velvet cushion") == \
-        "A Scandinavian green armchair made of oak wood, velvet cushion."
+    assert app.compose_prompt("Ghế bành", "Bắc Âu: đơn giản, chân gỗ sáng", "Xanh lá", "Gỗ sồi (màu sáng)", "velvet cushion") == \
+        "A green armchair made of oak wood, simple clean lines, slim light wood legs, velvet cushion."
     assert app.compose_prompt("Bình hoa") == "A vase."
-    assert app.compose_prompt("Đèn bàn", "Industrial", "(không)", "(không)", "") == "An industrial table lamp."
-    assert app.compose_prompt("Thảm", app.NONE, "Be / kem", "Mây (rattan)", " round,  ") == "A beige rug made of rattan, round."
+    assert app.compose_prompt("Đèn bàn", "Công nghiệp: khung sắt đen", "(không)", "(không)", "") == "A table lamp, black metal frame, raw industrial look."
+    assert app.compose_prompt("Thảm", app.NONE, "Be / kem", "Mây đan", " round,  ") == "A beige rug made of rattan, round."
     assert app.compose_prompt("Ghế sofa", custom="  A  red sofa. ") == "A red sofa."
     for lab in app.OBJECTS:
-        p = app.compose_prompt(lab, "Classic / Tân cổ điển", "Xanh navy", "Da (leather)", "tufted back, brass legs")
+        p = app.compose_prompt(lab, "Tân cổ điển: chạm khắc, uốn lượn", "Xanh navy", "Da", "tufted back, brass legs")
         assert len(p.split()) < 30, p  # CLIP 77 tokens is far away
     print("prompt ok")
 
@@ -135,7 +135,52 @@ def test_layout():
     print("layout ok")
 
 
+def test_resize_relayout():
+    """Auto-filled coordinates must be recomputed when the room shrinks; user edits are kept (pulled inside)."""
+    with tempfile.TemporaryDirectory() as d:
+        sofa, lamp = _glb(d, "s.glb", [1.0, 0.4, 0.5]), _glb(d, "l.glb", [0.2, 1.0, 0.2])
+        items = [dict(name="s", category="Ghế sofa", path=sofa), dict(name="l", category="Đèn cây", path=lamp)]
+        table = [["s", "Ghế sofa", 2.1, 0, None, None], ["l", "Đèn cây", 1.6, 0, None, None]]
+        specs = app.resolve_rows(items, table, {})
+        _, rows, _ = app.compose_room(specs, 6, 5)
+        auto = app.auto_values(specs, rows)
+        again = app.resolve_rows(items, rows, auto)
+        assert all(s["x"] is None and s["rot_deg"] is None for s in again), again
+        _, small, warn = app.compose_room(again, 3, 3)
+        assert not any("ngoài sàn" in w for w in warn), warn
+        rows = [list(r) for r in small]
+        rows[1][4], rows[1][5] = 9.0, 9.0  # user types a position far outside
+        specs = app.resolve_rows(items, rows, app.auto_values(again, small))
+        assert specs[1]["x"] == 9.0 and specs[0]["x"] is None
+        _, fixed, warn = app.compose_room(specs, 3, 3)
+        assert abs(fixed[1][4]) <= 1.5 and abs(fixed[1][5]) <= 1.5 and any("kéo vào trong" in w for w in warn)
+    print("resize ok")
+
+
+def test_mounted():
+    """Pendant lamps hang from the ceiling; clocks / mirrors / paintings are on a wall, clear of tall furniture."""
+    with tempfile.TemporaryDirectory() as d:
+        box = _glb(d, "b.glb", [0.4, 0.4, 0.05])
+        tall = _glb(d, "w.glb", [0.5, 1.0, 0.3])
+        items = [dict(name="w", category="Tủ quần áo", path=tall), dict(name="c", category="Đồng hồ treo tường", path=box),
+                 dict(name="m", category="Gương", path=box), dict(name="l", category="Đèn thả trần", path=tall)]
+        scene, rows, warn = app.compose_room(items, 5, 4)
+        b = {n: scene.geometry[f"{n}_0"].bounds for n in "wcml"}
+        assert abs(b["l"][1][1] - 2.6) < 1e-6, b["l"]
+        for n in "cm":
+            assert b[n][0][1] > 0.5 and abs(b[n][0][2] + 2) < 0.02, (n, b[n])
+            apart = any(b[n][1][i] <= b["w"][0][i] or b[n][0][i] >= b["w"][1][i] for i in (0, 1))
+            assert apart, (n, b[n], b["w"])
+        assert b["c"][1][0] <= b["m"][0][0] or b["c"][0][0] >= b["m"][1][0] or b["c"][0][1] >= b["m"][1][1]
+        items[1].update(x=-2.4, z=0.5)  # typed near the left wall
+        scene, _, _ = app.compose_room(items, 5, 4)
+        assert abs(scene.geometry["c_0"].bounds[0][0] + 2.5) < 0.02
+    print("mounted ok")
+
+
 if __name__ == "__main__":
+    test_mounted()
+    test_resize_relayout()
     test_prompt()
     test_room()
     test_layout()

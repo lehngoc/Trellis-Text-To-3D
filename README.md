@@ -37,16 +37,8 @@ python app.py --port 7860                # thêm --share để có liên kết c
 python tests/test_app_local.py           # test phần không cần GPU (prompt, bố cục phòng)
 ```
 
-- Tab **Tạo đồ nội thất**: 20 loại đồ vật, 8 phong cách, 10 vật liệu, 15 màu và ô chi tiết thêm được ghép thành prompt tiếng Anh (`A Scandinavian green armchair made of oak wood, velvet cushion.`); sinh 1-4 biến thể, xem GLB và video xoay, tải `.glb`.
-- Tab **Phòng thử**: mỗi món được chuẩn hóa về kích thước thật (mét), tự xếp theo quy tắc cố định (ghế/tủ sát tường, bàn cà phê cách sofa 0,45 m, đèn cạnh sofa, thảm dưới nhóm sofa, đồ trang trí ở góc), có thể sửa kích thước/xoay/vị trí trong bảng; xuất `room.glb`.
-
-| Giao diện | Biến thể và trình xem GLB | Phòng thử |
-|---|---|---|
-| ![](assets/app/01_ui.jpg) | ![](assets/app/03_selected.jpg) | ![](assets/app/04_room.jpg) |
-
-Ảnh bên phải là bố cục trước khi đổi quy tắc xếp (bàn cà phê đứng cạnh sofa); bố cục hiện tại (ghế sát tường, đèn cạnh sofa) trong trình xem GLB:
-
-![](assets/app/05_room_layout_rule.jpg)
+- Tab **Tạo đồ nội thất**: chọn loại đồ vật (21 loại, hoặc gõ tên khác bằng tiếng Anh), phong cách (8, nhãn mô tả hình dáng), vật liệu (10), màu (15, ô màu) và chi tiết thêm; ứng dụng ghép thành prompt tiếng Anh (`A green armchair made of velvet fabric, simple clean lines, slim light wood legs.`) hoặc dùng câu tự viết. Sinh 1-4 biến thể, bấm vào ảnh để xem mô hình 3D, tải `.glb`.
+- Tab **Phòng thử**: mỗi món được chuẩn hóa về kích thước thật (mét) và tự xếp theo quy tắc cố định (ghế/tủ sát tường, bàn cà phê cách sofa 0,45 m, đèn cạnh sofa, thảm dưới nhóm sofa, đồ trang trí ở góc, đèn thả trần ở trên cao, đồng hồ/gương/tranh treo trên tường). Có thể sửa kích thước/xoay/vị trí trong bảng, xóa từng món (🗑️, có hỏi lại); xuất `room.glb`.
 
 Mẫu GLB sinh ra bởi app nằm ở [`data/samples/`](data/samples/) (`sofa_v1.glb`, `lamp_v1.glb`, `room.glb`).
 

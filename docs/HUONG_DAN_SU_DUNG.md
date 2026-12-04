@@ -112,21 +112,20 @@ python app.py [--model microsoft/TRELLIS-text-xlarge] [--port 7860] [--server-na
 ### 4.2 Giao diện: tab "Tạo đồ nội thất"
 
 1. **Chọn thuộc tính** (cột trái):
-   - **Loại đồ vật**: 20 loại (ghế sofa, ghế bành, ghế ăn, bàn ăn, bàn cà phê, bàn làm việc, giường, tủ quần áo, kệ sách, tủ TV, tủ đầu giường, đèn bàn, đèn cây, đèn thả trần, bình hoa, chậu cây, gương, thảm, đồng hồ treo tường, tượng trang trí).
-   - **Phong cách** (Scandinavian, Japandi, Industrial, Indochine, Classic/Tân cổ điển, Modern minimalist, Mid-century modern, Bohemian), **Vật liệu chính** (gỗ sồi, gỗ óc chó, mây, tre, đá cẩm thạch, vải nhung, da, kim loại xước, kính, gốm sứ) và **Màu chủ đạo** (15 màu): mỗi mục có thể để "(không)".
+   - **Loại đồ vật**: 21 loại, hoặc gõ tên khác bằng tiếng Anh rồi Enter (ghế sofa, ghế bành, ghế ăn, bàn ăn, bàn cà phê, bàn làm việc, giường, tủ quần áo, kệ sách, tủ TV, tủ đầu giường, đèn bàn, đèn cây, đèn thả trần, bình hoa, chậu cây, gương, thảm, đồng hồ treo tường, tượng trang trí, tranh treo tường).
+   - **Phong cách** (8 lựa chọn, nhãn ghi kèm đặc điểm hình dáng, ví dụ "Bắc Âu: đơn giản, chân gỗ sáng"), **Vật liệu chính** (gỗ sồi, gỗ óc chó, mây, tre, đá cẩm thạch, vải nhung, da, kim loại xước, kính, gốm sứ) và **Màu chủ đạo** (15 màu, chọn trên ô màu): mỗi mục có thể để "(không)".
    - **Chi tiết thêm (tiếng Anh)**: ví dụ `velvet cushion, slim legs`.
-   - Hộp **Prompt sau khi ghép (chỉ đọc)** hiện câu tiếng Anh sẽ được gửi vào mô hình, dạng `A {phong cách} {màu} {đồ vật} made of {vật liệu}, {chi tiết}.` (ví dụ `A Scandinavian green armchair made of oak wood, velvet cushion.`).
+   - Hộp **Prompt sau khi ghép (chỉ đọc)** hiện câu tiếng Anh sẽ được gửi vào mô hình, dạng `A {màu} {đồ vật} made of {vật liệu}, {mô tả phong cách}, {chi tiết}.` (ví dụ `A green armchair made of velvet fabric, simple clean lines, slim light wood legs.`). Tên phong cách không được đưa vào câu, chỉ đưa đặc điểm cụ thể.
    - Muốn tự viết: bật **Tự viết prompt** rồi nhập câu tiếng Anh vào ô "Prompt tự viết"; khi bật, các lựa chọn phong cách/màu/vật liệu bị bỏ qua nhưng **Loại đồ vật** vẫn quyết định kích thước thật khi đặt vào phòng.
 2. **Số biến thể** (1-4, mặc định 2): mỗi biến thể dùng `seed gốc + k`. **Seed ngẫu nhiên** (mặc định bật) đổi seed gốc mỗi lần; tắt để lặp lại kết quả với **Seed gốc** đã chọn.
-3. **Nâng cao (Advanced)**: CFG và số bước cho từng giai đoạn (stage 1: cấu trúc; stage 2: chi tiết/màu; mặc định CFG 7,5 và 25 bước), **Tỉ lệ giảm mesh (simplify)** 0,90-0,98 (mặc định 0,95), **Kích thước texture** 512/1024/2048.
-4. Bấm **Tạo các biến thể**. Các biến thể xuất hiện lần lượt ở **Bộ sưu tập** (cột phải) kèm dòng trạng thái; biến thể 1 được tự động xuất GLB và video xoay.
-5. **Bấm vào ảnh** của biến thể khác để xem GLB và video của nó. GLB của biến thể được xuất theo yêu cầu (một lần, mất vài chục giây tùy kích thước texture), nên bấm lần đầu sẽ chờ một chút; lần sau đã có sẵn.
-6. **Trình xem GLB** (kéo chuột để xoay) hiển thị mô hình có texture; video xoay ghép **Gaussian màu | mesh normal**.
-7. **Tải xuống .glb** lưu file của biến thể đang chọn; **Thêm vào phòng** chuyển biến thể đang chọn sang tab Phòng thử (sao chép GLB, nên tạo lại biến thể mới không làm mất món đã thêm).
+3. **Nâng cao**: CFG và số bước cho giai đoạn hình khối và giai đoạn màu/chi tiết (mặc định CFG 7,5 và 25 bước), **Mức giản lược lưới** 0,90-0,98 (mặc định 0,95), **Độ phân giải ảnh bề mặt** 512/1024/2048; có nút **Khôi phục mặc định**.
+4. Bấm **Tạo các biến thể**. Các biến thể xuất hiện lần lượt kèm dòng trạng thái; mô hình 3D của biến thể 1 được tạo và hiển thị sẵn.
+5. **Bấm vào ảnh** của biến thể khác để xem mô hình 3D của nó (lần đầu phải chờ tạo GLB; khung xem để trống trong lúc đó).
+6. **Tải xuống .glb** lưu file của biến thể đang xem; **Thêm vào phòng** chuyển nó sang tab Phòng thử (sao chép GLB, nên tạo lại biến thể mới không làm mất món đã thêm).
 
-### 4.3 Giao diện: tab "Phòng thử (room board)"
+### 4.3 Giao diện: tab "Phòng thử"
 
-1. Thêm các món từ tab đầu; bảng **Danh sách đồ trong phòng** có 6 cột: *Tên*, *Loại*, *Kích thước thực (m)*, *Xoay (độ)*, *x (m)*, *z (m)*.
+1. Thêm các món từ tab đầu; bảng **Danh sách đồ trong phòng** có 7 cột: *Tên*, *Loại*, *Kích thước thực (m)*, *Xoay (độ)*, *x (m)*, *z (m)*, *Xoá*.
 2. Mỗi món được **chuẩn hóa về kích thước thật theo loại** (ví dụ ghế bành cao 0,85 m, sofa dài 2,1 m, tủ quần áo cao 2,0 m, thảm 2,0 m dẹt 2 cm), đặt đứng trên sàn. Cột "Kích thước thực" cho phép đè giá trị (là chiều cao hoặc chiều dài lớn nhất, tùy loại).
 3. **Sàn** đặt bằng *Rộng sàn* và *Sâu sàn* (2-12 m; mặc định 5×4); *Hai tường (sau + trái)* bật/tắt tường thứ hai.
 4. Để trống `x`, `z` thì món được **tự xếp** theo quy tắc cố định (không ngẫu nhiên), không chồng lấn (có khoảng đệm):
@@ -134,12 +133,14 @@ python app.py [--model microsoft/TRELLIS-text-xlarge] [--port 7860] [--server-na
    - **bàn cà phê** đặt cách mặt trước của sofa/ghế bành đầu tiên khoảng 0,45 m;
    - **đèn** (đèn cây, đèn bàn) cạnh một đầu sofa, lưng thẳng hàng với lưng sofa;
    - **thảm** đặt ở tâm nhóm sofa + bàn cà phê (không có sofa/ghế bành thì ở tâm phòng), không tính va chạm;
-   - **bình hoa, chậu cây, đồng hồ, tượng** ở các góc còn trống (sau-trái, sau-phải, trước-trái, trước-phải);
+   - **bình hoa, chậu cây, tượng** ở các góc còn trống (sau-trái, sau-phải, trước-trái, trước-phải);
+   - **đèn thả trần** treo sát trần (2,6 m), phía trên bàn nếu có bàn;
+   - **đồng hồ, gương, tranh** gắn phẳng lên tường ở độ cao cố định, tránh tủ cao và tránh nhau (nhập `x`, `z` thì món được dán vào tường gần nhất);
    - món còn lại: chỗ trống đầu tiên quét từ góc sau-trái, từ sau ra trước, trái sang phải.
 
    Muốn tự đặt, nhập `x`, `z` là **tọa độ tâm** của món (gốc `(0,0)` là tâm sàn; tường sau ở `z = -sâu/2`, tường trái ở `x = -rộng/2`); món đã nhập tay được tính là vật cản cho các món tự xếp. Muốn xoay, nhập độ ở cột *Xoay*.
-5. Bấm **Cập nhật phòng**. Phòng hiện trong trình xem 3D (trình xem cần vài giây để nạp; phòng cũng được dựng lại mỗi khi bạn chuyển sang tab này); thông báo cảnh báo nếu hết chỗ trống hoặc món vượt ra ngoài sàn. Bảng được cập nhật lại với vị trí cuối cùng.
-6. **Tải room.glb** lưu cả phòng. **Xoá hết** xóa danh sách. Các chỉnh sửa trong bảng được ghép với món theo **tên** (tên là duy nhất, dạng `#1 armchair (seed 123)`), vì vậy không đổi tên.
+5. Bấm **Cập nhật phòng**. Ô vị trí/góc xoay do ứng dụng tự điền mà bạn không sửa sẽ được tính lại (ví dụ khi đổi kích thước phòng); vị trí nhập ngoài sàn được kéo vào trong. Phòng hiện trong trình xem 3D (trình xem cần vài giây để nạp; phòng cũng được dựng lại mỗi khi bạn chuyển sang tab này); thông báo cảnh báo nếu hết chỗ trống hoặc món vượt ra ngoài sàn. Bảng được cập nhật lại với vị trí cuối cùng.
+6. **Tải room.glb** lưu cả phòng. Bấm 🗑️ ở cuối dòng để xóa riêng một món (có hỏi lại), **Xoá hết** xóa danh sách. Thêm món mới sẽ đặt lại bảng, các số đã sửa tay không được giữ. Các chỉnh sửa trong bảng được ghép với món theo **tên** (tên là duy nhất, dạng `#1 armchair (seed 123)`), vì vậy không đổi tên.
 
 ### 4.4 Mở file GLB bằng phần mềm ngoài
 
@@ -241,7 +242,7 @@ Trên Kaggle, bước 1 chạy thành một kernel (internet bật) và bước 
 | `[WARNING] diffoctreerast is not installed. The renderer will be disabled.` | Muốn **render** radiance field (Strivec) phải có CUDA extension `diffoctreerast`. `scripts/build_fd_data.sh` build wheel này; `install_offline_fd.sh` cài nó. `run_trellis.py`/`app.py`/`run_experiment.py` không cần (chỉ dùng Gaussian và mesh). `illustrate_stages.py` ghi `radiance_field_error` vào `stats.json` và bỏ qua ảnh `dec_radiance.png` |
 | Lỗi liên quan `texture_size` khi gọi `to_glb` qua API hoặc từ UI | `to_glb(texture_size=...)` cần **số nguyên**; giá trị từ giao diện/API Gradio có thể là chuỗi hoặc số thực. `app.py` ép `int(texture_size)` trước khi dùng. Khi tự gọi qua `gradio_client`, truyền số nguyên (ví dụ `1024`) **[hành vi chính xác của từng phiên bản Gradio chưa kiểm chứng]** |
 | `CUDA out of memory` | Dùng `--model base` hoặc `large`, giảm `--texture` (512), giảm "Tỉ lệ giảm mesh" hoặc số biến thể trong app. Xlarge cần khoảng 11-12 GB cho một vật thể kèm xuất GLB |
-| Gradio báo lỗi tham số `loop`/`clear_color` | Phiên bản Gradio cũ/mới khác API. `app.py` dùng `gr.Model3D`, `gr.DownloadButton`, `gr.Video` tương thích 4.44 đến 6.x; nếu lỗi, bỏ tham số được nêu trong thông báo |
+| Gradio báo lỗi tham số `loop`/`clear_color` | Phiên bản Gradio cũ/mới khác API. `app.py` dùng `gr.Model3D`, `gr.DownloadButton`, `gr.Dataframe`; bản hiện tại đã chạy với Gradio 6.26; nếu lỗi, bỏ tham số được nêu trong thông báo |
 | `--share`: "Could not create share link" | Cần internet và tải được tệp `frpc` từ Hugging Face CDN. Trên Kaggle (offline) không dùng được |
 | Không xem được GLB trong trang web | Trình xem `gr.Model3D` cần **WebGL** trên máy bạn (không phải máy chủ) |
 | Mô hình bỏ qua một phần mô tả | Hạn chế đã đo (E5): quan hệ không gian ("A on top of B"), đếm số lượng, chữ, nhiều vật thể dễ bị trộn. Mô tả một vật thể với màu, vật liệu, hình dáng cụ thể cho kết quả tốt nhất. Prompt chỉ dùng tiếng Anh, tối đa 77 token |
