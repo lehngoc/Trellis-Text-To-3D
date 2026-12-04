@@ -40,6 +40,10 @@ python tests/test_app_local.py           # test phần không cần GPU (prompt,
 - Tab **Tạo đồ nội thất**: chọn loại đồ vật (21 loại, hoặc gõ tên khác bằng tiếng Anh), phong cách (8, nhãn mô tả hình dáng), vật liệu (10), màu (15, ô màu) và chi tiết thêm; ứng dụng ghép thành prompt tiếng Anh (`A green armchair made of velvet fabric, simple clean lines, slim light wood legs.`) hoặc dùng câu tự viết. Sinh 1-4 biến thể, bấm vào ảnh để xem mô hình 3D, tải `.glb`.
 - Tab **Phòng thử**: mỗi món được chuẩn hóa về kích thước thật (mét) và tự xếp theo quy tắc cố định (ghế/tủ sát tường, bàn cà phê cách sofa 0,45 m, đèn cạnh sofa, thảm dưới nhóm sofa, đồ trang trí ở góc, đèn thả trần ở trên cao, đồng hồ/gương/tranh treo trên tường). Có thể sửa kích thước/xoay/vị trí trong bảng, xóa từng món (🗑️, có hỏi lại); xuất `room.glb`.
 
+| Tạo đồ nội thất | Phòng thử |
+|---|---|
+| ![](assets/app/ui_tao.png) | ![](assets/app/ui_phong.png) |
+
 Mẫu GLB sinh ra bởi app nằm ở [`data/samples/`](data/samples/) (`sofa_v1.glb`, `lamp_v1.glb`, `room.glb`).
 
 ## Cấu trúc thư mục
